@@ -3,92 +3,82 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://mempool.space/ https://*.mempool.space/ https://mempool.io/ https://*.mempool.io/ https://mempool.emzy.de/ https://mempool.bisq.services/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://mempool.space/ https://mempool.emzy.de/">
   <title>Bitcoin Fee Rates</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="header">
-    <h1><img src="bitcoin-logo.svg" class="bitcoin-logo" alt="Bitcoin"><span class="title-text">itcoin Fee Rates</span></h1>
-    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
-      <svg class="moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <header class="header">
+    <h1>Bitcoin Fee Rates</h1>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme" type="button">
+      <svg class="moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M12 11.807A9.002 9.002 0 0 1 10.049 2a9.942 9.942 0 0 0-5.12 2.735c-3.905 3.905-3.905 10.237 0 14.142 3.906 3.906 10.237 3.905 14.143 0a9.946 9.946 0 0 0 2.735-5.119A9.003 9.003 0 0 1 12 11.807z"/>
       </svg>
-      <svg class="sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <svg class="sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M12 9c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3m0-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
       </svg>
     </button>
-  </div>
+  </header>
 
   <div class="top-bar">
-    <div class="menu-group">
-      <a href="https://mempool.space/" target="_blank" class="menu-link">mempool.space</a>
+    <a href="https://mempool.space/" target="_blank" class="menu-link">mempool.space</a>
+    <div class="btc-price" id="btcPriceValue">BTC …</div>
+  </div>
+
+  <section class="fastest-fee level-unknown" id="fastestFeeCard">
+    <div class="eyebrow">Fastest</div>
+    <div class="amount" id="fastestFeeValue">…</div>
+    <div class="unit">sat/vB</div>
+    <div class="alert-hit" id="alertIndicator" hidden>At or below your alert</div>
+  </section>
+
+  <div class="lower-fees">
+    <div class="lower-fee">
+      <span class="fee-label">Half hour</span>
+      <span class="fee-value" id="halfHourFeeValue">…</span>
     </div>
-    
-    <div class="btc-price-container">
-      <div class="btc-price">
-        <span class="btc-label">BTC:</span>
-        <span id="btcPriceValue">Loading...</span>
-      </div>
-      <div class="price-change">
-        <span id="btcPriceChange">24h: 0.00%</span>
-      </div>
+    <div class="lower-fee">
+      <span class="fee-label">Hour</span>
+      <span class="fee-value" id="hourFeeValue">…</span>
+    </div>
+    <div class="lower-fee">
+      <span class="fee-label">Minimum</span>
+      <span class="fee-value" id="minimumFeeValue">…</span>
     </div>
   </div>
-  
-  <div class="fee-container">
-    <div class="fastest-fee">
-      <span id="fastestFeeRate">Fastest Fee Rate:</span>
-      <span id="fastestFeeValue">Loading...</span>
-    </div>
-    <div class="lower-fees">
-      <div class="lower-fee">
-        <span class="fee-label">Half Hour Fee:</span>
-        <span class="fee-value" id="halfHourFeeValue">Loading...</span>
-      </div>
-      <div class="lower-fee">
-        <span class="fee-label">Hour Fee:</span>
-        <span class="fee-value" id="hourFeeValue">Loading...</span>
-      </div>
-      <div class="lower-fee">
-        <span class="fee-label">Minimum Fee:</span>
-        <span class="fee-value" id="minimumFeeValue">Loading...</span>
-      </div>
-    </div>
-  </div>
-  
+
+  <p class="meta">
+    <span id="lastBlockMined">Last block …</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span id="status">Fetching fees…</span>
+  </p>
+
   <div class="time-window-selector">
-    <span class="time-window-label">Time Window:</span>
     <div class="time-window-buttons">
-      <button class="time-window-btn active" data-window="24h">24h</button>
-      <button class="time-window-btn" data-window="1w">1w</button>
-      <button class="time-window-btn" data-window="1m">1m</button>
+      <button class="time-window-btn active" data-window="24h" type="button">24h</button>
+      <button class="time-window-btn" data-window="1w" type="button">1 week</button>
+      <button class="time-window-btn" data-window="1m" type="button">1 month</button>
     </div>
   </div>
-  
+
   <div id="chartContainer">
     <canvas id="myChart"></canvas>
   </div>
-  <div id="lastBlockMined" style="width:95%;text-align:center;font-size:13px;color:#aaa;margin-bottom:2px;">Last block: Loading...</div>
-  <div id="status">Fetching latest 24 hours of fee data...</div>
-  
-  <div id="error-message" class="error-message" style="display: none;">
-    <span id="error-text">Error loading data</span>
-    <button id="retry-button">Retry</button>
-  </div>
-  
+
   <div class="fee-alert-container">
     <details>
-      <summary class="fee-alert-summary">Fee Alerts</summary>
+      <summary class="fee-alert-summary">Fee alert</summary>
       <div class="fee-alert-content">
         <div class="fee-alert-form">
-          <label for="alertThreshold">Alert when equal:</label>
-          <div class="threshold-input-container">
-            <input type="number" id="alertThreshold" min="1" max="500" value="20">
-            <span class="fee-unit">sat/vB</span>
+          <label for="alertThreshold">Alert when at or below</label>
+          <div class="threshold-row">
+            <div class="threshold-input-container">
+              <input type="number" id="alertThreshold" min="1" max="1000" value="10">
+              <span class="fee-unit">sat/vB</span>
+            </div>
+            <button id="setAlertBtn" type="button">Set</button>
+            <button id="clearAlertBtn" class="clear-btn" type="button">Clear</button>
           </div>
-          <button id="setAlertBtn">Set</button>
-          <button id="clearAlertBtn" class="clear-btn">Clear</button>
         </div>
         <div class="current-alert">
           <div>Threshold: <span id="currentAlert">None</span></div>
@@ -97,17 +87,15 @@
       </div>
     </details>
   </div>
-  
+
   <footer class="footer">
     <a href="https://magiceden.io/ordinals/marketplace/noderocks" target="_blank" class="noderock-link">
-      <img id="icon" src="greenrock.png" alt="NodeRock">
-      <span class="built-by">Built by NodeRocks</span>
+      <img id="icon" src="greenrock.png" alt="">
+      <span class="built-by">Built by a Rock</span>
     </a>
   </footer>
-  
+
   <script src="libs/chart.umd.js"></script>
   <script type="module" src="popup.js"></script>
-  <!-- Remove chart-loader.js if you're using the simplified chart setup -->
-  
 </body>
 </html>
