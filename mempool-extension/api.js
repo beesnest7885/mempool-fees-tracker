@@ -1,73 +1,88 @@
-const API_ENDPOINTS = [
-    'https://mempool.space/api/v1/fees/recommended',
-    'https://mempool.emzy.de/api/v1/fees/recommended',
-    'https://mempool.bisq.services/api/v1/fees/recommended'
+const HOSTS = [
+    'https://mempool.space',
+    'https://mempool.emzy.de'
 ];
 
-// Function to fetch data with retries and exponential backoff
-async function fetchWithRetries(url, retries = 3, backoff = 1000) {
-    for (let i = 0; i < retries; i++) {
-        try {
-            console.log(`Attempting to fetch from ${url} (Attempt ${i + 1}/${retries})`);
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-            // Simpler fetch configuration to reduce chance of 403
-            const response = await fetch(url, {
-                signal: controller.signal,
-                mode: 'cors',
-                cache: 'no-store' // Changed from no-cache
-            });
+async function fetchOnce(url, timeoutMs) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-            clearTimeout(timeoutId);
+    try {
+        const response = await fetch(url, {
+            signal: controller.signal,
+            cache: 'no-store',
+            credentials: 'omit',
+            headers: { Accept: 'application/json' }
+        });
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            const data = await response.json();
-            console.log(`Successfully fetched data from ${url}`);
-            return data;
-        } catch (error) {
-            console.error(`Fetch attempt ${i + 1} failed for ${url}:`, error);
-
-            if (i < retries - 1) {
-                const waitTime = backoff * Math.pow(2, i); // Exponential backoff
-                console.log(`Retrying fetch in ${waitTime}ms...`);
-                await new Promise((resolve) => setTimeout(resolve, waitTime));
-            } else {
-                console.error(`Failed to fetch from ${url} after ${retries} attempts`);
-                throw error;
-            }
+        if (response.status === 429) {
+            const retryAfter = Number(response.headers.get('retry-after'));
+            const error = new Error('Mempool rate limit');
+            error.status = 429;
+            error.retryAfterMs = Number.isFinite(retryAfter) ? retryAfter * 1000 : 5000;
+            throw error;
         }
+
+        if (!response.ok) {
+            const error = new Error(`HTTP ${response.status}`);
+            error.status = response.status;
+            throw error;
+        }
+
+        const text = await response.text();
+        if (!text) {
+            throw new Error('Empty response');
+        }
+        return JSON.parse(text);
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            throw new Error('Request timed out');
+        }
+        throw error;
+    } finally {
+        clearTimeout(timeoutId);
     }
 }
 
-// Function to try multiple endpoints in sequence
-async function fetchFromEndpoints(endpoints = API_ENDPOINTS) {
+export async function fetchMempool(path, { timeoutMs = 12000 } = {}) {
     let lastError = null;
 
-    for (const endpoint of endpoints) {
+    for (let i = 0; i < HOSTS.length; i++) {
+        const url = `${HOSTS[i]}${path}`;
         try {
-            console.log(`Trying endpoint: ${endpoint}`);
-            const data = await fetchWithRetries(endpoint);
-
-            // Add additional validation
-            if (!data || typeof data.fastestFee !== 'number') {
-                console.warn(`Invalid data format from ${endpoint}:`, data);
-                continue; // Try next endpoint if data is invalid
-            }
-
-            console.log(`Data fetched successfully from ${endpoint}`);
-            return data;
+            return await fetchOnce(url, timeoutMs);
         } catch (error) {
-            console.error(`Endpoint ${endpoint} failed:`, error);
             lastError = error;
+            console.warn(`Mempool request failed for ${url}:`, error.message);
+            if (error.status === 429 && i < HOSTS.length - 1) {
+                await sleep(Math.min(error.retryAfterMs || 2000, 8000));
+            }
         }
     }
 
-    console.error('All endpoints failed');
-    throw lastError || new Error('All endpoints failed and no error details available');
+    throw lastError || new Error(`Failed to fetch ${path}`);
 }
 
-export { fetchWithRetries, fetchFromEndpoints };
+export function medianFeeFromBlock(block) {
+    if (!block || typeof block !== 'object') return null;
+    if (typeof block.avgFee_50 === 'number') return block.avgFee_50;
+    if (typeof block.medianFee === 'number') return block.medianFee;
+    if (typeof block.avgFeeRate === 'number') return block.avgFeeRate;
+    return null;
+}
+
+export async function fetchRecommendedFees() {
+    const data = await fetchMempool('/api/v1/fees/recommended');
+    if (!data || typeof data.fastestFee !== 'number') {
+        throw new Error('Invalid fee data');
+    }
+    return data;
+}
+
+export async function fetchFromEndpoints() {
+    return fetchRecommendedFees();
+}
