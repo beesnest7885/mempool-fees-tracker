@@ -1,714 +1,384 @@
-/* Modern color scheme with better contrast */
 :root {
-  --primary-color: #f7931a; /* Bitcoin orange */
-  --primary-light: rgba(247, 147, 26, 0.1);
-  --primary-border: rgba(247, 147, 26, 0.5);
-  --background-dark: #1e1e1e;
-  --background-gradient: linear-gradient(135deg, #2a2a2a, #1a1a1a);
-  --text-color: #f8f8f8;
-  --alert-green: #00c853;
-  --alert-green-bg: rgba(0, 200, 83, 0.1);
-  --card-bg: rgba(40, 40, 40, 0.6);
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  
-  /* Light theme colors */
-  --light-background-gradient: linear-gradient(135deg, #f5f5f5, #e8e8e8);
-  --light-text-color: #222222;
-  --light-card-bg: rgba(255, 255, 255, 0.7);
-  --light-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --light-primary-border: rgba(247, 147, 26, 0.3);
+  --primary-color: #f7931a;
+  --primary-border: rgba(247, 147, 26, 0.45);
+  --background-gradient: linear-gradient(160deg, #2a2a2a, #161616);
+  --text-color: #f5f5f5;
+  --muted: rgba(245, 245, 245, 0.68);
+  --card-bg: rgba(255, 255, 255, 0.04);
+  --shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  --low: #00c853;
+  --medium: #ff9100;
+  --high: #ff5252;
+  --very-high: #ff8a80;
+  --light-background-gradient: linear-gradient(160deg, #f7f4ef, #ece7df);
+  --light-text-color: #1c1c1c;
+  --light-muted: rgba(28, 28, 28, 0.62);
+  --light-card-bg: rgba(255, 255, 255, 0.82);
 }
 
-/* Light theme class to toggle */
+* { box-sizing: border-box; }
+
+body {
+  background: var(--background-gradient);
+  color: var(--text-color);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 14px 14px 10px;
+  width: 380px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
 body.light-mode {
   background: var(--light-background-gradient);
   color: var(--light-text-color);
 }
 
-body.light-mode .fee-alert-summary,
-body.light-mode .lower-fee,
-body.light-mode .btc-price-container,
-body.light-mode #chartContainer,
-body.light-mode .fastest-fee,
-body.light-mode .fee-alert-content,
-body.light-mode .current-alert,
-body.light-mode .threshold-input-container {
-  background-color: var(--light-card-bg);
-  box-shadow: var(--light-shadow);
-}
-
-body.light-mode #status,
-body.light-mode .fee-alert-summary,
-body.light-mode .built-by {
-  color: var(--light-text-color);
-}
-
-body.light-mode .time-window-btn,
-body.light-mode #alertThreshold {
-  color: var(--light-text-color);
-}
-
-body.light-mode .time-window-buttons {
-  background: rgba(200, 200, 200, 0.4);
-}
-
-body.light-mode .lower-fee,
-body.light-mode #chartContainer,
-body.light-mode .fee-alert-summary,
-body.light-mode .current-alert,
-body.light-mode .fee-alert-content {
-  border-color: var(--light-primary-border);
-}
-
-body {
-  background: var(--background-gradient);
-  color: var(--text-color);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* More modern font */
-  margin: 0;
-  padding: 12px;
-  width: 380px; /* Increased from 360px */
-  min-height: 480px; /* Increased from 420px */
-  max-height: max-content;
+.header {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  box-sizing: border-box;
-  overflow-y: auto;
-  overflow-x: hidden;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 h1 {
-  display: flex;
-  align-items: center;
-  font-size: 20px;
   margin: 0;
-  text-align: right;
-  border-bottom: 2px solid #ffa500; /* Underline */
-  padding-bottom: 5px;
-  color: #ffa500; /* Keep your existing title color */
-}
-
-#icon {
-  width: 28px;
-  height: auto;
-  margin-right: 8px;
-  transition: transform 0.3s ease;
-}
-
-.noderock-link:hover #icon {
-  transform: rotate(15deg);
-}
-
-.bitcoin-logo {
-  width: 24px;
-  height: auto;
-  margin-right: 6px;
-  vertical-align: middle; /* Align in the middle of the text */
-}
-
-.icon-text-container {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px;
-  width: 100%;
-  justify-content: space-between;
-}
-
-.menu-links {
-  display: flex;
-  margin: 0;
-  padding: 0;
-}
-
-.menu-link {
-  color: var(--primary-color);
-  background: transparent;
-  border: 1px solid var(--primary-color);
-  border-radius: 6px;
-  padding: 6px 12px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.menu-link:hover {
-  background-color: var(--primary-color);
-  color: #000;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
-}
-
-.fee-container {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 12px; /* Slightly reduced */
-}
-
-.fee-container:hover .fastest-fee {
-  border-color: var(--primary-color);
-}
-
-.fastest-fee {
-  width: 95%;
-  background-color: var(--card-bg);
-  border: 1px solid var(--primary-color);
-  padding: 10px; /* Slightly reduced */
-  border-radius: 8px;
-  text-align: center;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.5;
-  margin-bottom: 10px; /* Slightly reduced */
-  box-shadow: var(--shadow);
-  transition: transform 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.fastest-fee:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), transparent);
-}
-
-.lower-fees {
-  display: flex;
-  justify-content: space-between;
-  width: 95%;
-  gap: 8px;
-}
-
-.lower-fee {
-  flex: 1;
-  padding: 10px 5px;
-  border: 1px solid var(--primary-border);
-  background-color: var(--card-bg);
-  border-radius: 8px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  box-shadow: var(--shadow);
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.lower-fee:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), transparent);
-}
-
-.fee-label {
-  font-weight: 500;
-  white-space: nowrap;
-  font-size: 11px;
-  opacity: 0.9;
-  letter-spacing: 0.3px;
-}
-
-.fee-value {
-  font-size: 16px;
-  font-weight: 600;
-  margin-top: 5px;
-}
-
-#chartContainer {
-  width: 95%;
-  height: 160px;
-  background-color: var(--card-bg);
-  display: block;
-  position: relative;
-  margin: 8px 0 12px; /* Reduced margins */
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--primary-border);
-}
-
-#chartContainer:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), transparent);
-  z-index: 1;
-}
-
-#myChart {
-  display: block;
-  position: relative;
-  width: 100% !important; 
-  height: 100% !important;
-  padding: 5px;
-}
-
-/* Add subtle animation to status updates */
-#status {
-  margin: 5px 0;
+  letter-spacing: 0.2px;
   color: var(--primary-color);
-  text-align: center;
-  width: 100%;
-  font-size: 12px;
-  min-height: 16px;
-  transition: all 0.3s ease;
 }
 
-.noderock-link {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  color: var(--primary-color);
-  transition: all 0.3s ease;
-  opacity: 0.9;
-}
-
-.noderock-link:hover {
-  opacity: 1;
-}
-
-.built-by {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-color);
-  letter-spacing: 0.3px;
-}
-
-.time-window-selector {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 8px; /* Reduced */
-}
-
-.time-window-label {
-  margin-right: 12px;
-  font-size: 13px;
-  color: var(--text-color);
-  font-weight: 500;
-}
-
-.time-window-buttons {
-  display: flex;
-  gap: 4px;
-  background: rgba(40, 40, 40, 0.4);
-  border-radius: 6px;
-  padding: 3px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.time-window-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-color);
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.time-window-btn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.time-window-btn.active {
-  background-color: var(--primary-color);
-  color: #000;
-  font-weight: 500;
-}
-
-/* Add fixed dimensions to footer to prevent layout shifts */
-.footer {
-  width: 100%;
-  height: 36px;
-  display: flex;
-  justify-content: center;
-  padding: 8px 0;
-  margin-top: 8px; /* Reduced */
-  margin-bottom: 5px; /* Add bottom margin */
-  border-top: 1px solid var(--primary-border);
-}
-
-/* Fee Alert styles - more compact layout */
-.fee-alert-container {
-  width: 95%;
-  margin: 2px 0 8px; /* Reduced */
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.fee-alert-summary {
-  background-color: var(--card-bg);
-  border: 1px solid var(--primary-border);
-  color: var(--primary-color);
-  padding: 8px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  transition: all 0.2s ease;
-}
-
-.fee-alert-summary:hover {
-  background-color: rgba(50, 50, 50, 0.7);
-}
-
-.fee-alert-summary::after {
-  content: "▼";
-  font-size: 9px;
-  opacity: 0.8;
-}
-
-details[open] .fee-alert-summary::after {
-  content: "▲";
-}
-
-/* Add more sophisticated animation for content expansion */
-@keyframes expandContent {
-  from { 
-    max-height: 0;
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to { 
-    max-height: 300px;
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.fee-alert-content {
-  background-color: rgba(40, 40, 40, 0.4);
-  border: 1px solid var(--primary-border);
-  border-top: none;
-  border-radius: 0 0 6px 6px;
-  padding: 10px;
-  animation: expandContent 0.3s ease-in-out;
-  position: relative;
-  overflow: hidden;
-}
-
-.fee-alert-content:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), transparent);
-}
-
-.fee-alert-form {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  grid-gap: 6px; /* Reduced */
-  align-items: center;
-}
-
-.threshold-input-container {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--primary-border);
-  border-radius: 4px;
-  overflow: hidden;
-  background: rgba(40, 40, 40, 0.6);
-  height: 28px;
-  width: 70px;
-}
-
-#alertThreshold {
-  flex-grow: 1;
-  border: none;
-  padding: 4px 6px;
-  background: transparent;
-  color: var(--text-color);
-  text-align: right;
-  width: 40px;
-  font-size: 13px;
-}
-
-.fee-unit {
-  padding: 0 6px;
-  background: rgba(247, 147, 26, 0.2);
-  color: var(--primary-color);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-#setAlertBtn, #clearAlertBtn {
-  padding: 4px 8px;
-  font-size: 12px;
-  white-space: nowrap;
-  border-radius: 4px;
-  border: 1px solid var(--primary-border);
-  background: var(--card-bg);
-  color: var(--text-color);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-#setAlertBtn {
-  background-color: rgba(247, 147, 26, 0.2);
-}
-
-#setAlertBtn:hover {
-  background-color: var(--primary-color);
+body.light-mode h1 {
   color: #000;
 }
 
-#clearAlertBtn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.current-alert {
-  grid-column: 1 / -1;
-  padding: 8px;
-  border-radius: 4px;
-  background-color: rgba(40, 40, 40, 0.6);
-  text-align: center;
-  color: var(--text-color);
-  font-size: 12px;
-  margin-top: 8px;
-  border: 1px solid var(--primary-border);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.current-alert:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), transparent);
-}
-
-.alert-active {
-  color: var(--alert-green);
-  font-weight: 600;
-}
-
-.alert-inactive {
-  color: #888;
-  font-weight: 400;
-}
-
-/* Bitcoin price display */
-.btc-price-container {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  background-color: var(--card-bg);
-  border: 1px solid var(--primary-border);
-  padding: 6px 10px;
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.btc-price-container:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--primary-color), transparent);
-}
-
-.btc-price {
-  font-weight: 600;
-  font-size: 13px;
-  line-height: 1.2;
-}
-
-.btc-label {
-  margin-right: 4px;
-  color: var(--primary-color);
-}
-
-.price-change {
-  font-size: 11px;
-  line-height: 1;
-  margin-top: 2px;
-}
-
-.price-up {
-  color: #00e676;
-}
-
-.price-down {
-  color: #ff5252;
-}
-
-/* Top bar with mempool button, Fear & Greed, and BTC price */
-.top-bar {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-  gap: 8px;
-  padding: 0 2px;
-}
-
-.menu-group {
-  display: flex;
-  align-items: center;
-}
-
-/* Ensure the popup size adjusts dynamically */
-details {
-  width: 100%;
-}
-
-details[open] {
-  margin-bottom: 8px; /* Reduced */
-}
-
-/* Adjust to ensure proper spacing */
-.header {
-  width: 100%;
-  text-align: center;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--primary-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.header h1 {
-  font-size: 20px;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  position: relative;
-  flex-grow: 1;
-  margin-right: 28px; /* Make space for the toggle */
-}
-
-.bitcoin-logo {
-  width: 24px;
-  height: auto;
-  vertical-align: middle;
-  margin-right: 0; /* Remove right margin */
-  position: relative;
-  top: -1px; /* Fine-tune vertical alignment */
-}
-
-.title-text {
-  margin-left: 1px; /* Pull text closer to logo */
-}
-
-/* Add visual feedback when rates update */
-@keyframes pulseUpdate {
-  0% { opacity: 0.7; }
-  50% { opacity: 1; }
-  100% { opacity: 0.7; }
-}
-
-.updating {
-  animation: pulseUpdate 1.5s infinite;
-}
-
-/* Add after your header styles */
 .theme-toggle {
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid transparent;
   cursor: pointer;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  margin-left: auto;
-  margin-right: 6px;
   padding: 0;
-  position: relative;
 }
 
 .theme-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 body.light-mode .theme-toggle:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .theme-toggle svg {
   width: 18px;
   height: 18px;
   fill: var(--text-color);
-  transition: all 0.3s ease;
 }
 
 body.light-mode .theme-toggle svg {
   fill: var(--light-text-color);
 }
 
-.theme-toggle .moon {
-  display: block;
+.theme-toggle .sun { display: none; }
+body.light-mode .theme-toggle .moon { display: none; }
+body.light-mode .theme-toggle .sun { display: block; }
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.theme-toggle .sun {
-  display: none;
+.menu-link {
+  color: var(--primary-color);
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-body.light-mode .theme-toggle .moon {
-  display: none;
+.menu-link:hover {
+  background: var(--primary-color);
+  color: #1a1a1a;
 }
 
-body.light-mode .theme-toggle .sun {
-  display: block;
+.btc-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
-/* Make the popup more flexible with height */
-@media (min-height: 500px) {
-  body {
-    min-height: 500px;
-  }
+body.light-mode .btc-price {
+  color: var(--light-muted);
 }
 
-@keyframes highlight {
-  0% { background-color: transparent; }
-  50% { background-color: rgba(247, 147, 26, 0.3); }
-  100% { background-color: transparent; }
+.fastest-fee {
+  background: var(--card-bg);
+  border: 1px solid var(--primary-border);
+  border-radius: 16px;
+  text-align: center;
+  padding: 16px 12px 14px;
+  box-shadow: var(--shadow);
 }
 
-.updated {
-  animation: highlight 1s ease-out;
+body.light-mode .fastest-fee,
+body.light-mode .lower-fee,
+body.light-mode #chartContainer,
+body.light-mode .fee-alert-summary,
+body.light-mode .fee-alert-content,
+body.light-mode .current-alert {
+  background: var(--light-card-bg);
 }
 
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+body.light-mode .eyebrow,
+body.light-mode .unit,
+body.light-mode .fee-label,
+body.light-mode .meta,
+body.light-mode .built-by,
+body.light-mode .fee-alert-summary,
+body.light-mode .alert-inactive {
+  color: var(--light-muted);
+}
+
+.amount {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.05;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.level-low { border-color: rgba(0, 200, 83, 0.55); }
+.level-low .amount { color: var(--low); }
+.level-medium { border-color: rgba(255, 145, 0, 0.7); }
+.level-medium .amount { color: var(--medium); }
+.level-high { border-color: rgba(255, 82, 82, 0.7); }
+.level-high .amount { color: var(--high); }
+.level-very-high { border-color: rgba(255, 138, 128, 0.8); }
+.level-very-high .amount { color: var(--very-high); }
+
+.alert-hit {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--low);
+}
+
+.lower-fees {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.lower-fee {
+  background: var(--card-bg);
+  border: 1px solid var(--primary-border);
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fee-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.fee-value {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 16px;
+}
+
+.meta.stale { color: #ffb74d; }
+
+.dot { margin: 0 4px; }
+
+.time-window-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+body.light-mode .time-window-buttons {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.time-window-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-color);
+  border-radius: 9px;
+  padding: 7px 0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.light-mode .time-window-btn {
+  color: var(--light-text-color);
+}
+
+.time-window-btn.active {
+  background: var(--primary-color);
+  color: #1a1a1a;
+}
+
+#chartContainer {
+  height: 168px;
+  background: var(--card-bg);
+  border: 1px solid var(--primary-border);
+  border-radius: 14px;
+  padding: 8px 6px 4px;
+  position: relative;
+}
+
+.fee-alert-container { width: 100%; }
+
+.fee-alert-summary {
+  list-style: none;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 1px solid var(--primary-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.fee-alert-summary::-webkit-details-marker { display: none; }
+
+.fee-alert-content,
+.current-alert {
+  margin-top: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--primary-border);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.fee-alert-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.threshold-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.threshold-input-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#alertThreshold {
+  width: 72px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--primary-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+button#setAlertBtn,
+button#clearAlertBtn {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#setAlertBtn {
+  background: var(--primary-color);
+  color: #1a1a1a;
+}
+
+#clearAlertBtn {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--primary-border);
+}
+
+.current-alert {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.alert-active { color: var(--low); font-weight: 700; }
+.alert-inactive { color: var(--muted); }
+
+.footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.noderock-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.noderock-link:hover { opacity: 1; }
+
+#icon {
+  width: 26px;
+  height: auto;
+}
+
+.noderock-link:hover #icon {
+  transform: rotate(12deg);
+}
+
+.built-by {
+  font-size: 12px;
+  color: var(--muted);
+}
